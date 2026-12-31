@@ -26,8 +26,9 @@
     <None Include=".mcp/server.json" Pack="true" PackagePath="/.mcp/" />
     <ProjectReference Include="../Diagramma/Diagramma.csproj" />
     <ProjectReference Include="../Diagramma.Editor/Diagramma.Editor.csproj" />
-    <Compile Include="../Shared/*.cs" LinkBase="Shared" />
+    <Compile Include="../Shared/**/*.cs" LinkBase="Shared" />
     <Using Include="Diagramma.Shared" />
+    <Using Include="Diagramma.Shared.Output" />
     <!-- An example of each type, for diagramma mcp: those of the live editor. -->
     <EmbeddedResource Include="../Diagramma.Editor.Web/wwwroot/element/templates/**/*.mmd" LinkBase="Examples" LogicalName="example/$([System.String]::new('%(RecursiveDir)').Replace('\','/'))%(Filename)" />
     <InternalsVisibleTo Include="Diagramma.Cli.Tests" />

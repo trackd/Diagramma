@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Diagramma.Cli.Mcp;
+using Diagramma.Shared.Mcp;
 
 namespace Diagramma.Cli.Tests;
 

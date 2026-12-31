@@ -22,7 +22,7 @@ Makes a diagram of objects, types, files or processes.
 ```
 New-Diagram [[-Type] <DiagramType>] [-InputObject <psobject>] [-Title <string>]
  [-Direction <DiagramDirection>] [-Setting <Object>] [-Depth <int>] [-First <int>]
- [-Member <string[]>] [-Force] [<CommonParameters>]
+ [-Member <string[]>] [-Package] [-Force] [<CommonParameters>]
 ```
 
 ### Script
@@ -30,7 +30,7 @@ New-Diagram [[-Type] <DiagramType>] [-InputObject <psobject>] [-Title <string>]
 ```
 New-Diagram [[-Type] <DiagramType>] [-Process] <scriptblock> [-InputObject <psobject>]
  [-Begin <scriptblock>] [-End <scriptblock>] [-Title <string>] [-Direction <DiagramDirection>]
- [-Setting <Object>] [-Depth <int>] [-First <int>] [-Member <string[]>] [-Force]
+ [-Setting <Object>] [-Depth <int>] [-First <int>] [-Member <string[]>] [-Package] [-Force]
  [<CommonParameters>]
 ```
 
@@ -40,7 +40,7 @@ New-Diagram [[-Type] <DiagramType>] [-Process] <scriptblock> [-InputObject <psob
 New-Diagram [[-Type] <DiagramType>] [-InputObject <psobject>] [-Name <Object>] [-Label <Object>]
  [-From <Object>] [-To <Object>] [-Value <Object>] [-Group <Object>] [-Start <Object>]
  [-Finish <Object>] [-Title <string>] [-Direction <DiagramDirection>] [-Setting <Object>]
- [-Depth <int>] [-First <int>] [-Member <string[]>] [-Force] [<CommonParameters>]
+ [-Depth <int>] [-First <int>] [-Member <string[]>] [-Package] [-Force] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -50,6 +50,8 @@ This cmdlet has no aliases.
 ## DESCRIPTION
 
 Without parameters, objects and types become a class diagram of their properties, with lines to what those hold. Files and folders become a tree view, and processes a flowchart of which started which.
+
+A solution or a project file becomes a flowchart of the projects and what they refer to, and with -Package their NuGet packages. With -Type Flowchart, a folder gives the projects that are in it. The files are read without MSBuild, so conditions and properties are not looked at.
 
 With -Type EntityDiagram, objects and types become an entity relationship diagram. With -Type TreeView, Mindmap or Json you see the values of the objects.
 
@@ -137,6 +139,14 @@ New-Diagram -Type Sequence -Process {
 ```
 
 $diagram has all methods of the SequenceDiagramBuilder of the library.
+
+### Example 9: Draw the projects of a solution
+
+```powershell
+Get-ChildItem -Path . -Filter *.slnx | New-Diagram -Package -Direction LeftToRight | Export-Diagram -Path ./projects.svg
+```
+
+Use *.sln or *.csproj in the same way.
 
 ## PARAMETERS
 
@@ -403,6 +413,27 @@ SupportsWildcards: false
 Aliases: []
 ParameterSets:
 - Name: Map
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Package
+
+For a solution or projects: shows the NuGet packages too, with their versions.
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
   Position: Named
   IsRequired: false
   ValueFromPipeline: false

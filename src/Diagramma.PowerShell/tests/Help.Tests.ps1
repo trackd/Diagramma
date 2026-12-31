@@ -3,7 +3,8 @@
 BeforeDiscovery {
     . (Join-Path $PSScriptRoot 'Setup.ps1')
     $commands = Get-Command -Module Diagramma | ForEach-Object { @{ Name = $_.Name } }
-    $examples = foreach ($command in $commands) {
+    # An assistant starts the server, and it goes on until that one is done.
+    $examples = foreach ($command in $commands | Where-Object Name -NE 'Start-DiagramServer') {
         $number = 0
         foreach ($example in (Get-Help -Name $command.Name -Full).examples.example) {
             $number++

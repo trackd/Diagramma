@@ -11,6 +11,7 @@
     RequiredAssemblies   = @('Diagramma.dll', 'Diagramma.Editor.dll')
     FormatsToProcess     = @('Diagramma.Format.ps1xml')
     CmdletsToExport      = @(
+        'Compare-Diagram'
         'Convert-Diagram'
         'Edit-Diagram'
         'Export-Diagram'
@@ -19,7 +20,9 @@
         'New-Diagram'
         'New-DiagramChart'
         'Show-Diagram'
+        'Start-DiagramServer'
         'Test-Diagram'
+        'Update-DiagramPicture'
     )
     FunctionsToExport    = @()
     VariablesToExport    = @()

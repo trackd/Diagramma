@@ -67,8 +67,9 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
   of its classes or its tables, all or those that a filter takes. [A diagram of your EF Core model](docs/guide/entity-framework.md)
 - `Diagramma.Blazor`, a package of its own: the component `<Diagram Source="@text" />` draws Mermaid text or a builder as SVG in the page, on the server and
   in WebAssembly, without JavaScript. [Diagrams in Blazor](docs/guide/blazor.md)
-- A PowerShell module, `Diagramma`: nine commands that draw diagrams in the terminal and to files, make them from any objects, types, files and
-  processes, and read, check and change them. [PowerShell](docs/guide/powershell.md)
+- A PowerShell module, `Diagramma`: twelve commands that draw diagrams in the terminal and to files, make them from any objects, types, files,
+  processes and solutions, and read, check, change and compare them. They do all that the command line does, the pictures of Markdown files and the
+  server for AI assistants too. [PowerShell](docs/guide/powershell.md)
 - `diagramma` and `Show-Diagram` ask the terminal which pictures it shows, so Windows Terminal and others with sixel get a picture in place of text. It is
   made for the width of the window and the size of its characters. [I get text and no picture](docs/guide/troubleshooting.md#i-get-text-and-no-picture)
 

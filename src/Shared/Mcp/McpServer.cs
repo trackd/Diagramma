@@ -1,9 +1,10 @@
 using System.Buffers;
 using System.Collections.Concurrent;
+using System.Reflection;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 
-namespace Diagramma.Cli.Mcp;
+namespace Diagramma.Shared.Mcp;
 
 /// <summary>
 /// The Model Context Protocol over stdin and stdout: a JSON-RPC message on each line. It speaks 2026-07-28, where each request says its
@@ -264,7 +265,7 @@ internal sealed class McpServer(Stream input, Stream output) : IDisposable {
         json.WriteStartObject();
         json.WriteString("name"u8, "diagramma"u8);
         json.WriteString("title"u8, "Diagramma"u8);
-        json.WriteString("version"u8, Tool.Version);
+        json.WriteString("version"u8, typeof(McpServer).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+')[0]);
         json.WriteEndObject();
     }
 

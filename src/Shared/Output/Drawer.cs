@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using Diagramma.Editor;
 using Diagramma.Imaging;
 using Diagramma.Layout;
@@ -6,7 +7,7 @@ using Diagramma.Mermaid;
 using Diagramma.Mermaid.Syntax;
 using Diagramma.Rendering;
 
-namespace Diagramma.Cli;
+namespace Diagramma.Shared.Output;
 
 /// <summary>What is made of a diagram.</summary>
 internal enum Format { Svg, Png, Text, Sixel, Kitty, ITerm2, Mermaid }
@@ -58,7 +59,7 @@ internal sealed class Drawer(DrawSettings settings, Action<Finding> say) : IDisp
     /// <summary>The drawing, or null after messages about what is wrong.</summary>
     internal Drawing? Draw(SourceText source, Format format, CancellationToken stop = default) {
         if (format == Format.Mermaid)
-            return new(Shell.Utf8.GetBytes(source.Text), null, null);
+            return new(Encoding.UTF8.GetBytes(source.Text), null, null);
         if (source.Before is not null)
             return Changes(source, format, stop);
         if (Configured(source) is not { } text)
@@ -134,7 +135,7 @@ internal sealed class Drawer(DrawSettings settings, Action<Finding> say) : IDisp
             Drawing drawing;
             if (format == Format.Text) {
                 string text = comparison.ToText(settings.Columns, settings.Charset, new TextLayoutOptions { Security = settings.Layout.Security }, stop);
-                drawing = new(Shell.Utf8.GetBytes(text.TrimEnd('\n') + "\n"), null, null);
+                drawing = new(Encoding.UTF8.GetBytes(text.TrimEnd('\n') + "\n"), null, null);
             }
             else
                 drawing = Picture(comparison.Arrange(layout: settings.Layout with { ForPicture = format != Format.Svg }, cancellationToken: stop), format, stop);
@@ -160,7 +161,7 @@ internal sealed class Drawer(DrawSettings settings, Action<Finding> say) : IDisp
         if (settings.Columns is { } columns)
             options = options with { Width = columns };
         return MermaidDiagram.TryArrangeText(document, out TextScene? scene, options, stop)
-            ? new(Shell.Utf8.GetBytes((settings.Charset is { } charset ? scene.ToText(charset) : scene.ToText()).TrimEnd('\n') + "\n"), scene.AccessibleTitle, scene.AccessibleDescription) : null;
+            ? new(Encoding.UTF8.GetBytes((settings.Charset is { } charset ? scene.ToText(charset) : scene.ToText()).TrimEnd('\n') + "\n"), scene.AccessibleTitle, scene.AccessibleDescription) : null;
     }
 
     private Drawing? Picture(MermaidDocument document, Format format, CancellationToken stop) =>
@@ -171,7 +172,7 @@ internal sealed class Drawer(DrawSettings settings, Action<Finding> say) : IDisp
         (int cellWidth, int cellHeight) = (settings.Terminal ?? default).Cell;
         var options = new ImageOptions { Raster = new() { Scale = scale, CellWidth = cellWidth, CellHeight = cellHeight }, Security = settings.Layout.Security, Svg = new() { IdPrefix = settings.SvgId } };
         byte[] bytes = format switch {
-            Format.Svg => Shell.Utf8.GetBytes(_renderer.RenderSvg(scene, options, stop)),
+            Format.Svg => Encoding.UTF8.GetBytes(_renderer.RenderSvg(scene, options, stop)),
             Format.Png => _renderer.RenderPng(scene, options, stop),
             Format.Sixel => Terminal(ImageProtocol.Sixel),
             Format.Kitty => Terminal(ImageProtocol.Kitty),
@@ -180,7 +181,7 @@ internal sealed class Drawer(DrawSettings settings, Action<Finding> say) : IDisp
         };
         return new(bytes, scene.AccessibleTitle, scene.AccessibleDescription);
 
-        byte[] Terminal(ImageProtocol protocol) => Shell.Utf8.GetBytes(_renderer.RenderTerminal(scene, options with { Protocol = protocol }, stop) + "\n");
+        byte[] Terminal(ImageProtocol protocol) => Encoding.UTF8.GetBytes(_renderer.RenderTerminal(scene, options with { Protocol = protocol }, stop) + "\n");
     }
 
     /// <summary>Writes the messages; true when one of them is an error.</summary>

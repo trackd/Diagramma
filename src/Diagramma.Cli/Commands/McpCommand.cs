@@ -10,7 +10,7 @@ internal static class McpCommand {
         }
         if (given.Operands.Count > 0)
             throw new ToolException("diagramma mcp takes no file.");
-        using var server = new Mcp.McpServer(shell.Input, shell.Output);
+        using var server = new Shared.Mcp.McpServer(shell.Input, shell.Output);
         server.Run();
         return Tool.Good;
     }

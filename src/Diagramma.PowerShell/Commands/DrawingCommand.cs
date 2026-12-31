@@ -28,10 +28,20 @@ public abstract class DrawingCommand : DiagramCommand {
     [ValidateRange(1, 8)]
     public int Scale { get; set; }
 
+    /// <summary>The longest side that a picture may have, in pixels: a wide one is made narrower, and a PNG is enlarged as long as it fits.</summary>
+    [Parameter]
+    [ValidateRange(1, 16384)]
+    public int Size { get; set; }
+
     /// <summary>The colour behind the drawing.</summary>
     [Parameter]
     [ValidateNotNullOrEmpty]
     public string? Background { get; set; }
+
+    /// <summary>Mermaid's configuration for what a diagram does not say itself: a hashtable, or the path of a JSON file.</summary>
+    [Parameter]
+    [ValidateNotNull]
+    public object? Config { get; set; }
 
     /// <summary>More of the library's settings, by name.</summary>
     [Parameter]
@@ -45,11 +55,15 @@ public abstract class DrawingCommand : DiagramCommand {
     public object? Security { get; set; }
 
     private protected Drawer Drawer => _drawer!;
+    /// <summary>Whether the pictures have to be the same on every day.</summary>
+    private protected virtual bool DrawsForDocuments => false;
+
     /// <summary>Whether a picture goes without its Mermaid text, whatever <see cref="Option"/> says.</summary>
     private protected virtual bool LeavesOutSource => false;
 
     /// <inheritdoc/>
-    protected override void BeginProcessing() => Prepare(() => _drawer = new Drawer(Theme, Given(nameof(Width), Width), Given(nameof(Scale), Scale), Background, Option, Security, WriteWarning, LeavesOutSource));
+    protected override void BeginProcessing() => Prepare(() => _drawer = new Drawer(Theme, Given(nameof(Width), Width), Given(nameof(Scale), Scale), Background, Option, Security, WriteWarning, LeavesOutSource,
+        Given(nameof(Size), Size), Config is null ? null : ConfigArgument.Read(Config, path => SessionState.Path.GetUnresolvedProviderPathFromPSPath(path)), DrawsForDocuments));
 
     private int? Given(string name, int value) => MyInvocation.BoundParameters.ContainsKey(name) ? value : null;
 
@@ -59,10 +73,14 @@ public abstract class DrawingCommand : DiagramCommand {
             Fail("ChartNotSupported", ErrorCategory.InvalidType, $"A chart is a picture and cannot be {(format == DiagramFormat.CSharp ? "C#" : format.ToString())}. Export-Diagram writes it as SVG or PNG.", drawable);
             return null;
         }
+        if (drawable is ComparedDiagram && format is DiagramFormat.Mermaid or DiagramFormat.CSharp && drawable is not Diagram and not ChartModel) {
+            Fail("ComparisonNotSupported", ErrorCategory.InvalidType, $"What changed between two diagrams is a drawing and cannot be {(format == DiagramFormat.CSharp ? "C#" : "Mermaid text")}. Its After is the newer diagram.", drawable);
+            return null;
+        }
         object? drawn = null;
         Try(drawable, () => drawn = format switch {
             DiagramFormat.Mermaid => ((Diagram)drawable).Source,
-            DiagramFormat.Text => Drawer.Text((Diagram)drawable, width, charset, Stopped),
+            DiagramFormat.Text => Drawer.Text(drawable, width, charset, Stopped),
             DiagramFormat.CSharp => Program((Diagram)drawable),
             _ => Drawer.Picture(drawable, format, Stopped),
         });

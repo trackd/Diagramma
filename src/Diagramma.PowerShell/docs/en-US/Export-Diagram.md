@@ -20,19 +20,19 @@ Writes diagrams to files.
 ### Path (Default)
 
 ```
-Export-Diagram [-Path] <string> -InputObject <psobject> [-Format <DiagramFileFormat>] [-Force]
- [-NoClobber] [-NoSource] [-PassThru] [-Theme <Object>] [-Width <int>] [-Scale <int>]
- [-Background <string>] [-Option <Object>] [-Security <Object>] [-WhatIf] [-Confirm]
- [<CommonParameters>]
+Export-Diagram [-Path] <string> -InputObject <psobject> [-Format <DiagramFileFormat>]
+ [-PictureFolder <string>] [-Force] [-NoClobber] [-NoSource] [-PassThru] [-Theme <Object>]
+ [-Width <int>] [-Scale <int>] [-Size <int>] [-Background <string>] [-Config <Object>]
+ [-Option <Object>] [-Security <Object>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### LiteralPath
 
 ```
-Export-Diagram -InputObject <psobject> -LiteralPath <string> [-Format <DiagramFileFormat>] [-Force]
- [-NoClobber] [-NoSource] [-PassThru] [-Theme <Object>] [-Width <int>] [-Scale <int>]
- [-Background <string>] [-Option <Object>] [-Security <Object>] [-WhatIf] [-Confirm]
- [<CommonParameters>]
+Export-Diagram -InputObject <psobject> -LiteralPath <string> [-Format <DiagramFileFormat>]
+ [-PictureFolder <string>] [-Force] [-NoClobber] [-NoSource] [-PassThru] [-Theme <Object>]
+ [-Width <int>] [-Scale <int>] [-Size <int>] [-Background <string>] [-Config <Object>]
+ [-Option <Object>] [-Security <Object>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -44,6 +44,8 @@ This cmdlet has no aliases.
 The file's extension says what to write: .svg, .png, .txt, .mmd or .cs. Without an extension that is known, -Format has to say it.
 
 Give a folder to write a file for each diagram. It gets the name of the diagram, which is the name of its file or its title, and otherwise its type. A number is added where a name comes twice in one run, so no diagram writes over another one. A folder that is not there yet needs a slash at its end, and -Force.
+
+Give a Markdown file, such as out.md, to write a copy of the one that the diagrams are from, with a picture in the place of each of them. The pictures are called out-1.svg, out-2.svg and so on. -Format Png makes PNG pictures, and -PictureFolder says where they go. If one of the diagrams has a mistake, nothing is written.
 
 A diagram is drawn before its file is opened, so one with a mistake leaves an older file as it is.
 
@@ -83,6 +85,14 @@ Names the files and writes none.
 
 Nobody can read the text, or the comments in it, from the picture.
 
+### Example 5: Copy a Markdown file with pictures
+
+```powershell
+Import-Diagram -Path ./readme.md | Export-Diagram -Path ./readme-pictures.md -PictureFolder ./images -Force
+```
+
+For a place that does not draw Mermaid. The text around the diagrams stays as it is.
+
 ## PARAMETERS
 
 ### -Background
@@ -91,6 +101,27 @@ The colour behind the drawing, as CSS writes it: '#1e1e1e' or 'white'.
 
 ```yaml
 Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Config
+
+Mermaid's configuration for what a diagram does not say itself: a hashtable, such as @{ flowchart = @{ curve = 'linear' } }, or the path of a JSON file, as mmdc takes one. What the text of a diagram says goes before it.
+
+```yaml
+Type: System.Object
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
@@ -151,7 +182,7 @@ HelpMessage: ''
 
 ### -Format
 
-What to write: Svg, Png, Text, Mermaid or CSharp. Without it, the extension decides, and a folder gets SVG files.
+What to write: Svg, Png, Text, Mermaid or CSharp. Without it, the extension decides, and a folder gets SVG files. For a copy of a Markdown file, Svg or Png.
 
 ```yaml
 Type: Diagramma.PowerShell.DiagramFileFormat
@@ -300,7 +331,7 @@ HelpMessage: ''
 
 ### -Path
 
-The file, or the folder for a file per diagram.
+The file, or the folder for a file per diagram. A Markdown file is a copy of the one that the diagrams are from.
 
 ```yaml
 Type: System.String
@@ -311,6 +342,27 @@ ParameterSets:
 - Name: Path
   Position: 0
   IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -PictureFolder
+
+For a copy of a Markdown file, the folder that its pictures go to. Without it they are beside the copy.
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
   ValueFromPipeline: false
   ValueFromPipelineByPropertyName: false
   ValueFromRemainingArguments: false
@@ -346,6 +398,27 @@ What a diagram may ask for. Give the name of a profile (Standard, Strict or Stri
 
 ```yaml
 Type: System.Object
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Size
+
+The longest side that a picture may have, in pixels. A wide diagram is made narrower where its type allows that, and a PNG is enlarged as long as it fits. With -Width or -Scale, those come first.
+
+```yaml
+Type: System.Int32
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
@@ -436,7 +509,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ### System.Management.Automation.PSObject
 
-A diagram, Mermaid text, a builder or a chart.
+A diagram, Mermaid text, a builder, a chart, or what Compare-Diagram -AsDiagram gives.
 
 ## OUTPUTS
 

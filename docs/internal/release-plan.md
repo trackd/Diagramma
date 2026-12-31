@@ -103,7 +103,9 @@ layout. A narrow host that shrinks text is the host's decision.
         and `Diagramma.Cli`.
 - [ ] The PowerShell module, in 0.1 (owner, 2026-12-29: "add a binary PowerShell module under src/ as well with full functionality of the library"):
       `src/Diagramma.PowerShell` ([guide](../guide/powershell.md)).
-  - [x] Nine commands, on the library's public API alone, with help and Pester tests against the built module.
+  - [x] All that the command line can do (owner, 2026-12-30): `Compare-Diagram`, `Update-DiagramPicture` and `Start-DiagramServer`, solutions in
+        `New-Diagram`, copies of Markdown in `Export-Diagram`, and `-Config` and `-Size`. Both share the code in `src/Shared`.
+  - [x] Twelve commands, on the library's public API alone, with help and Pester tests against the built module.
   - [x] Any object, hashtable, JSON or deserialized object as classes, tables or a tree of its values, and types with those they lead to
         (owner, 2026-12-29: "better than what you have now"). An object of a class is drawn as its type is; only values made in PowerShell are read.
   - [x] The tests on Linux with PowerShell 7.6 (2026-12-29), all but those of the help, for PlatyPS could not be had there. The help is the same files

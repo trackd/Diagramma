@@ -57,6 +57,9 @@ This writes a picture, and `Invoke-Item ./cart.svg` opens it:
 | `Get-DiagramElement` | lists the boxes and links of a diagram |
 | `Edit-Diagram` | outputs a changed copy of a diagram |
 | `Test-Diagram` | says what is wrong with a diagram |
+| `Compare-Diagram` | says or draws what changed between two versions |
+| `Update-DiagramPicture` | keeps the pictures of Markdown files up to date |
+| `Start-DiagramServer` | lets an AI assistant check and draw diagrams |
 
 `Get-Help New-Diagram -Full` has all parameters and more examples.
 
@@ -74,6 +77,38 @@ Get-ChildItem -Path . -Filter *.md | Import-Diagram | Export-Diagram -Path ./pic
 ```
 
 `-Force` makes the folder. Try it with `-WhatIf` first: that names the files and writes none.
+
+For a place that doesn't draw Mermaid, this writes a copy of a Markdown file with pictures in place of its diagrams:
+
+```powershell
+Import-Diagram -Path ./readme.md | Export-Diagram -Path ./readme-pictures.md
+```
+
+## Keep the pictures of your documents up to date
+
+Or keep both, the picture and its diagram. Put an image right above a `mermaid` block, and `Update-DiagramPicture` draws the file that it names:
+
+```powershell
+Set-Content -Path ./page.md -Value @'
+![Order flow](images/order-flow.svg)
+
+~~~mermaid
+flowchart LR
+    Cart --> Paid
+~~~
+'@
+Update-DiagramPicture -Path ./page.md | ForEach-Object { "$($_.Status), line $($_.Line)" }
+```
+
+It prints:
+
+```text
+Written, line 1
+```
+
+Give it a folder for all the Markdown files in it. With `-Check` it writes nothing and outputs the pictures that are missing or old, so a build can fail
+if there are any. It has the same rules as [`diagramma docs`](command-line.md#keep-the-pictures-of-your-documents-up-to-date), and each
+accepts the pictures of the other.
 
 ## Open a picture again
 
@@ -281,6 +316,15 @@ Get-Process -Id $PID | New-Diagram | Export-Diagram -Path ./processes.svg
 
 `New-Diagram` takes the first 200 files, processes or classes and warns if there are more. `-First` changes the number.
 
+A solution or a project file becomes a diagram of the projects and what they refer to. `-Package` adds the NuGet packages:
+
+```text
+Get-Item ./My.slnx | New-Diagram | Export-Diagram -Path ./projects.svg
+Get-Item . | New-Diagram -Type Flowchart -Package | Show-Diagram
+```
+
+The second takes all projects in the folder. [What is read](command-line.md#draw-your-projects) is the same as on the command line.
+
 To write the diagram yourself, use `-Process`. `$diagram` is the library's [builder](builders.md) for that type, and `$_` is the object
 from the pipeline:
 
@@ -351,6 +395,37 @@ pie
 `Edit-Diagram` outputs a new diagram. The old one stays as it is, and so does the file it came from: write it back with
 `Export-Diagram`.
 
+## See what changed
+
+```powershell
+$old = 'flowchart LR; A[Cart] --> B[Paid]; B --> C[Gone]'
+$new = 'flowchart LR; A[Cart] --> B[Paid by card]; B --> D[Sent]'
+Compare-Diagram $old $new | ForEach-Object { "$_" }
+Compare-Diagram $old $new -AsDiagram | Show-Diagram -As Text
+```
+
+It prints:
+
+```text
+Changed Element Paid by card
+Removed Element Gone
+Removed Link Paid --> Gone
+Added Element Sent
+Added Link Paid by card --> Sent
+                                           ┌────────┐
+              ┌────────────────┐       ┌──▶│ + Sent │
+┌──────┐      │ ~ Paid by card │─── + ─┘   └────────┘
+│ Cart │─────▶│   was: Paid    │
+└──────┘      │                │──┐
+              └────────────────┘  │        ┌────────┐
+                                  └─ − ───▶│ − Gone │
+                                           └────────┘
+```
+
+Each change is an object with a `Kind`, a `Part`, a `Name` and its place. With `-AsDiagram` you get both versions in one object, which `Show-Diagram`,
+`Export-Diagram` and `Convert-Diagram` draw. For files, write `Compare-Diagram (Get-Item ./old.mmd) (Get-Item ./new.mmd)`.
+[What changed between two versions](compare.md) explains the marks.
+
 ## Find mistakes
 
 ```powershell
@@ -382,6 +457,12 @@ Without `-Detailed` it answers `True` or `False`. For a file, the line is the li
 
 A wrong name is an error that says which names there are.
 
+`-Config` takes Mermaid's own configuration, as a hashtable or as the JSON file that `mmdc` reads. What a diagram says itself wins over it:
+
+```powershell
+'flowchart LR; A --> B' | Export-Diagram -Path ./far.svg -Config @{ flowchart = @{ nodeSpacing = 90; curve = 'linear' } }
+```
+
 ## Diagrams from strangers
 
 Use a [security profile](limits-and-security.md) when the text comes from outside:
@@ -390,6 +471,22 @@ Use a [security profile](limits-and-security.md) when the text comes from outsid
 'flowchart LR; A --> B' | Export-Diagram -Path ./safe.svg -Security Strict
 'flowchart LR; A --> B' | Export-Diagram -Path ./small.svg -Security @{ Base = 'Strict'; MaxSourceLength = 10000; AllowedTypes = 'Flowchart', 'Sequence' }
 ```
+
+## For AI assistants
+
+`Start-DiagramServer` is a server for the Model Context Protocol, the same as [`diagramma mcp`](command-line.md#for-ai-assistants). An assistant that has it can check the
+diagrams that it writes, and see them. Most assistants take a setting like this one:
+
+```json
+{
+  "mcpServers": {
+    "diagramma": { "command": "pwsh", "args": ["-NoProfile", "-NonInteractive", "-Command", "Start-DiagramServer"] }
+  }
+}
+```
+
+It needs the module where PowerShell finds it. For one that you built, write `Import-Module <full path>/Diagramma.psd1; Start-DiagramServer` as the last
+argument. `-NoProfile` matters: a profile that prints something would disturb the talk.
 
 Something doesn't work? See [Troubleshooting](troubleshooting.md).
 

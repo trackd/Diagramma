@@ -62,5 +62,5 @@ public sealed partial class PageTests {
     }
 
     [Fact]
-    public void ThePage_NamesTheServersTools() => Assert.All(Mcp.McpTools.Names, static name => Assert.Contains($"| `{name}` |", Read("docs/guide/command-line.md"), StringComparison.Ordinal));
+    public void ThePage_NamesTheServersTools() => Assert.All(Shared.Mcp.McpTools.Names, static name => Assert.Contains($"| `{name}` |", Read("docs/guide/command-line.md"), StringComparison.Ordinal));
 }

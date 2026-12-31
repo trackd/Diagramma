@@ -114,4 +114,4 @@ Not in the picture: Fish
 A mistake in either text throws a `MermaidException`, as `ToSvg` does. Two different types throw an `ArgumentException`. A `SecurityProfile` given to
 `Compare` holds for both texts and for the drawing.
 
-On the command line, [`diagramma compare`](command-line.md#compare-two-versions) does the same.
+On the command line, [`diagramma compare`](command-line.md#compare-two-versions) does the same, and in PowerShell [`Compare-Diagram`](powershell.md#see-what-changed).

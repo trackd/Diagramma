@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace Diagramma.Cli.Docs;
+namespace Diagramma.Shared.Docs;
 
 /// <summary>An image of a Markdown file.</summary>
 /// <param name="Line">Its line, from 0.</param>

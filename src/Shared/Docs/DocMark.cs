@@ -2,7 +2,7 @@ using System.Buffers.Binary;
 using System.IO.Compression;
 using Diagramma.Mermaid;
 
-namespace Diagramma.Cli.Docs;
+namespace Diagramma.Shared.Docs;
 
 /// <summary>
 /// Marks the pictures that <c>diagramma docs</c> makes, so that it never replaces one that somebody else made, and compares pictures.
@@ -37,7 +37,7 @@ internal static class DocMark {
     /// </summary>
     internal static bool AreSame(byte[] one, byte[] other, bool isPng) =>
         one.AsSpan().SequenceEqual(other) || (isPng ? SourceIn(one) == SourceIn(other) && Unpacked(one) is { } pixels && Unpacked(other) is { } others && pixels.AsSpan().SequenceEqual(others)
-            : Shell.Utf8.GetString(one).ReplaceLineEndings("\n") == Shell.Utf8.GetString(other).ReplaceLineEndings("\n"));
+            : System.Text.Encoding.UTF8.GetString(one).ReplaceLineEndings("\n") == System.Text.Encoding.UTF8.GetString(other).ReplaceLineEndings("\n"));
 
     private static string? SourceIn(byte[] png) => MermaidDiagram.TryReadSource(png, out string? source) ? source : null;
 

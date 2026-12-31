@@ -1,6 +1,7 @@
 using System.Collections;
 using Diagramma.Mermaid;
 using Diagramma.Mermaid.Syntax;
+using Diagramma.Projects;
 
 namespace Diagramma.PowerShell;
 
@@ -13,6 +14,7 @@ public sealed class NewDiagramCommand : DiagramCommand {
     private static readonly string[] s_map = [nameof(Name), nameof(Label), nameof(From), nameof(To), nameof(Value), nameof(Group), nameof(Start), nameof(Finish)];
 
     private enum Kind { Rows, Types, Files, Processes, Shape, Values }
+    private const string SolutionEndings = ".slnx .sln .csproj .fsproj .vbproj";
 
     private readonly List<PSObject?> _items = [];
     private MermaidSettings? _settings;
@@ -112,6 +114,10 @@ public sealed class NewDiagramCommand : DiagramCommand {
     [SupportsWildcards]
     [ValidateNotNullOrEmpty]
     public string[]? Member { get; set; }
+
+    /// <summary>Shows the NuGet packages of projects too, with their versions.</summary>
+    [Parameter]
+    public SwitchParameter Package { get; set; }
 
     /// <summary>Shows hidden files, and members of types that are not public.</summary>
     [Parameter]
@@ -236,6 +242,10 @@ public sealed class NewDiagramCommand : DiagramCommand {
 
     private MermaidBuilder? Build() {
         PSObject[] items = [.. _items.Select(item => item!)];
+        if (SolutionIn(items) is { } solution)
+            return Projects(solution);
+        if (Package)
+            WriteWarning("-Package is for the projects of a solution, which these are not.");
         switch (_kind) {
             case Kind.Types:
                 return Classes(items);
@@ -272,6 +282,28 @@ public sealed class NewDiagramCommand : DiagramCommand {
             WriteWarning(missing);
         // An empty diagram would hide that nothing of what came in is there.
         return failed.Count == items.Length ? null : builder;
+    }
+
+    /// <summary>A solution or project on its own, and a folder when a flowchart is asked for, is what its projects refer to.</summary>
+    private FileSystemInfo? SolutionIn(PSObject[] items) => ParameterSetName != AutoSet || Has(nameof(Type)) && Type != DiagramType.Flowchart ? null : items switch {
+        [{ BaseObject: FileInfo file }] when SolutionEndings.Split(' ').Contains(file.Extension, StringComparer.OrdinalIgnoreCase) => file,
+        [{ BaseObject: DirectoryInfo folder }] when Has(nameof(Type)) => folder,
+        _ => null,
+    };
+
+    private FlowchartBuilder? Projects(FileSystemInfo solution) {
+        try {
+            var graph = ProjectGraph.Read(solution.FullName, Stopped);
+            foreach (ProjectProblem problem in graph.Problems)
+                WriteWarning(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{Names.Clean(graph.Relative(problem.File))}({Math.Max(1, problem.Line)}): {Names.Clean(problem.Text)}"));
+            FlowchartBuilder chart = graph.ToFlowchart(Package, Flow ?? DiagramDirection.TopToBottom);
+            Builders.Finish(chart, Title, _settings, default);
+            return chart;
+        }
+        catch (Exception exception) when (IsFileProblem(exception) || exception is System.Xml.XmlException) {
+            WriteError(new ErrorRecord(exception, "NotRead", exception is UnauthorizedAccessException ? ErrorCategory.PermissionDenied : ErrorCategory.ReadError, solution));
+            return null;
+        }
     }
 
     private string Json(PSObject[] items) {

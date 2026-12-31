@@ -2,7 +2,10 @@ using System.Reflection;
 using System.Text.Json;
 using Diagramma.Layout;
 
-namespace Diagramma.Cli.Mcp;
+namespace Diagramma.Shared.Mcp;
+
+// In here, so that these win over what a program calls the same.
+using Diagramma.Shared.Output;
 
 /// <summary>What a tool answers.</summary>
 internal sealed record ToolResult(string? Text, bool IsError = false) {
@@ -122,17 +125,15 @@ internal static class McpTools {
         if (format is not ("png" or "svg"))
             return ToolResult.Mistake("The argument 'format' is png or svg.");
         PixelLayoutOptions layout = s_layout;
-        try {
-            if (Text(arguments, "theme") is { } theme)
-                layout = layout with { DefaultTheme = DrawCommand.ThemeNamed(theme) };
-        }
-        catch (ToolException exception) {
-            return ToolResult.Mistake(exception.Message);
+        if (Text(arguments, "theme") is { } named) {
+            if (Themes.Named(named, out string? error) is not { } theme)
+                return ToolResult.Mistake(error!);
+            layout = layout with { DefaultTheme = theme };
         }
         if (Drawn(new() { Layout = layout }, format == "png" ? Format.Png : Format.Svg) is not { } drawing)
             return ToolResult.Mistake($"The diagram cannot be drawn.\n{Said(found)}");
         // An SVG stands alone, so that it can be used as it is.
-        return format == "svg" ? new(Shell.Utf8.GetString(drawing.Bytes)) : new(found.Count == 0 ? null : Said(found)) { Image = drawing.Bytes };
+        return format == "svg" ? new(System.Text.Encoding.UTF8.GetString(drawing.Bytes)) : new(found.Count == 0 ? null : Said(found)) { Image = drawing.Bytes };
 
         Drawing? Drawn(DrawSettings settings, Format format) {
             using var drawer = new Drawer(settings, found.Add);

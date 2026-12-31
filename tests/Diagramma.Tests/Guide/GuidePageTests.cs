@@ -23,8 +23,8 @@ public sealed partial class GuidePageTests {
     [GeneratedRegex(@"\]\((?<target>[^)#\s]+)(?:#[^)]*)?\)")]
     private static partial Regex Link();
 
-    /// <summary>Markdown that a page shows as text, whose links are examples.</summary>
-    [GeneratedRegex(@"^`{4}markdown\n.*?^`{4}\n", RegexOptions.Multiline | RegexOptions.Singleline)]
+    /// <summary>A block that a page shows as it is. Links in it are examples.</summary>
+    [GeneratedRegex(@"^(?<fence>`{3,})[^\n]*\n.*?^\k<fence>\n", RegexOptions.Multiline | RegexOptions.Singleline)]
     private static partial Regex Sample();
 
     public static TheoryData<string> Pages() => [.. Directory.GetFiles(Folder, "*.md").Select(static path => Path.GetFileName(path))];

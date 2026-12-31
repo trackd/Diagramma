@@ -21,8 +21,8 @@ Turns a diagram into SVG, PNG, text, a terminal picture, Mermaid text or C#.
 
 ```
 Convert-Diagram [-To] <DiagramFormat> -InputObject <psobject> [-Charset <CellCharset>]
- [-Theme <Object>] [-Width <int>] [-Scale <int>] [-Background <string>] [-Option <Object>]
- [-Security <Object>] [<CommonParameters>]
+ [-Theme <Object>] [-Width <int>] [-Scale <int>] [-Size <int>] [-Background <string>]
+ [-Config <Object>] [-Option <Object>] [-Security <Object>] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -101,6 +101,27 @@ The characters of a text drawing: Unicode has lines and corners, Ascii works eve
 
 ```yaml
 Type: Diagramma.Rendering.CellCharset
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Config
+
+Mermaid's configuration for what a diagram does not say itself: a hashtable, such as @{ flowchart = @{ curve = 'linear' } }, or the path of a JSON file, as mmdc takes one. What the text of a diagram says goes before it.
+
+```yaml
+Type: System.Object
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
@@ -200,6 +221,27 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
+### -Size
+
+The longest side that a picture may have, in pixels. A wide diagram is made narrower where its type allows that, and a PNG is enlarged as long as it fits. With -Width or -Scale, those come first.
+
+```yaml
+Type: System.Int32
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
 ### -Theme
 
 The colours, sizes and fonts: a name such as Default, Dark, Forest, Neutral, Redux or Neo, or None for light lines without a page, for a dark terminal. A hashtable changes Mermaid's theme variables over the theme that its key Base names: @{ Base = 'Dark'; primaryColor = '#ffd8a8' }. A DiagramTheme of the library works too. This wins over a theme that the diagram names itself.
@@ -274,7 +316,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ### System.Management.Automation.PSObject
 
-A diagram, Mermaid text, a builder or a chart.
+A diagram, Mermaid text, a builder, a chart, or what Compare-Diagram -AsDiagram gives.
 
 ## OUTPUTS
 

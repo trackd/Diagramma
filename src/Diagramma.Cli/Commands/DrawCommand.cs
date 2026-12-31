@@ -1,6 +1,4 @@
-using System.Text;
 using Diagramma.Layout;
-using Diagramma.Mermaid;
 using Diagramma.Rendering;
 
 namespace Diagramma.Cli.Commands;
@@ -183,40 +181,10 @@ internal static class DrawCommand {
             shell.Say("The Markdown has no Mermaid diagram.");
         if (intoMarkdown) {
             string home = Path.GetDirectoryName(Path.GetFullPath(target))!;
-            File.WriteAllText(target, Replace(text, sources, [.. pictures.Select(picture => Image(picture.Drawing, Path.GetRelativePath(home, Path.GetFullPath(picture.Path))))]), Shell.Utf8);
+            File.WriteAllText(target, MarkdownCopy.Replace(text, [.. sources.Select(static source => source.Block!)], [.. pictures.Select(picture => MarkdownCopy.Image(picture.Drawing.Title, picture.Drawing.Description, Path.GetRelativePath(home, Path.GetFullPath(picture.Path))))]), Shell.Utf8);
             shell.Say(target);
         }
         return Tool.Good;
-    }
-
-    private static string Image(Drawing drawing, string path) {
-        string alt = string.IsNullOrEmpty(drawing.Description) ? "diagram" : OneLine(drawing.Description);
-        string url = "./" + path.Replace('\\', '/').Replace(" ", "%20", StringComparison.Ordinal).Replace("(", "%28", StringComparison.Ordinal).Replace(")", "%29", StringComparison.Ordinal);
-        string title = string.IsNullOrEmpty(drawing.Title) ? "" : $" \"{Escaped(OneLine(drawing.Title), "\"\\")}\"";
-        return $"![{Escaped(alt, "[]\\")}]({url}{title})";
-
-        static string OneLine(string text) => string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-
-        static string Escaped(string text, string marks) => string.Concat(text.Select(c => marks.Contains(c, StringComparison.Ordinal) ? $"\\{c}" : $"{c}"));
-    }
-
-    /// <summary>The Markdown with an image in the place of each block. The rest of it stays as it is, the ends of its lines too.</summary>
-    private static string Replace(string text, SourceText[] sources, string[] images) {
-        var written = new StringBuilder();
-        int next = 0;
-        for (int line = 0, at = 0; at < text.Length; line++) {
-            int end = at + text.AsSpan(at).IndexOfAny('\r', '\n');
-            if (end < at)
-                end = text.Length;
-            int after = Math.Min(text.Length, end + (text.AsSpan(end).StartsWith("\r\n") ? 2 : 1));
-            MarkdownBlock? block = next < sources.Length ? sources[next].Block : null;
-            if (block is null || line < block.Line)
-                written.Append(text, at, after - at);
-            else if (line == block.EndLine)
-                written.Append(block.Prefix).Append(images[next++]).Append(text, end, after - end);
-            at = after;
-        }
-        return written.ToString();
     }
 
     private static string Ending(Format format) => format switch { Format.Svg => "svg", Format.Png => "png", Format.Mermaid => "mmd", _ => "txt" };
@@ -231,7 +199,7 @@ internal static class DrawCommand {
         int? size = given.Number(Size, 1, 16384), width = given.Number(Width, 1, 100_000);
         var layout = new PixelLayoutOptions { Security = security, Width = width ?? size, Background = Page(given[Background]), IncludeSource = !given.Has(NoSource) };
         if (given[Theme] is { } theme)
-            layout = layout with { DefaultTheme = ThemeNamed(theme) };
+            layout = layout with { DefaultTheme = Themes.Named(theme, out string? unknown) ?? throw new ToolException(unknown!) };
         var settings = new DrawSettings {
             Layout = layout,
             Scale = given.Has(Scale) ? ScaleOf(given[Scale]!) : null,
@@ -258,14 +226,4 @@ internal static class DrawCommand {
         : text.Equals("transparent", StringComparison.OrdinalIgnoreCase) ? RgbaColor.Transparent
         : Colors.TryRead(text, out int rgb) ? new(rgb)
         : throw new ToolException($"{Background}: '{Names.Clean(text)}' is not a colour. Write it as '#ff8800', '#f80', transparent or a CSS name such as orange.");
-
-    internal static DiagramTheme ThemeNamed(string name) {
-        string[] known = [.. Enum.GetNames<MermaidTheme>().Where(static name => name != nameof(MermaidTheme.Auto)).Select(MermaidName)];
-        return DiagramTheme.FromMermaid(known.FirstOrDefault(theme => theme.Equals(name, StringComparison.OrdinalIgnoreCase)) ?? throw new ToolException(
-            $"There is no theme '{Names.Clean(name)}'. {(Names.Nearest(name, known) is { } near ? $"Did you mean '{near}'? " : "")}There are: {string.Join(", ", known)}."))!;
-
-        // As Mermaid 13 names it: ReduxDarkColor is redux-dark-color.
-        static string MermaidName(string name) =>
-            string.Concat(name.Select(static (letter, i) => i > 0 && char.IsAsciiLetterUpper(letter) ? $"-{char.ToLowerInvariant(letter)}" : $"{char.ToLowerInvariant(letter)}"));
-    }
 }

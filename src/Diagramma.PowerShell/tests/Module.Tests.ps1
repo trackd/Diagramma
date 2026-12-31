@@ -6,9 +6,9 @@ BeforeAll {
 }
 
 Describe 'The module' {
-    It 'exports the nine commands and nothing else' {
+    It 'exports the twelve commands and nothing else' {
         (Get-Command -Module Diagramma).Name | Sort-Object | Should -Be @(
-            'Convert-Diagram', 'Edit-Diagram', 'Export-Diagram', 'Get-DiagramElement', 'Import-Diagram', 'New-Diagram', 'New-DiagramChart', 'Show-Diagram', 'Test-Diagram')
+            'Compare-Diagram', 'Convert-Diagram', 'Edit-Diagram', 'Export-Diagram', 'Get-DiagramElement', 'Import-Diagram', 'New-Diagram', 'New-DiagramChart', 'Show-Diagram', 'Start-DiagramServer', 'Test-Diagram', 'Update-DiagramPicture')
         Get-Alias | Where-Object Source -EQ 'Diagramma' | Should -BeNullOrEmpty
     }
 
@@ -45,8 +45,8 @@ Describe 'The module' {
         $said | Should -BeNullOrEmpty
     }
 
-    It 'changes nothing but files: only Export-Diagram asks' {
-        (Get-Command -Module Diagramma | Where-Object { $_.Parameters.ContainsKey('WhatIf') }).Name | Should -Be 'Export-Diagram'
+    It 'changes nothing but files: only the two commands that write them ask' {
+        (Get-Command -Module Diagramma | Where-Object { $_.Parameters.ContainsKey('WhatIf') }).Name | Should -Be 'Export-Diagram', 'Update-DiagramPicture'
     }
 }
 
@@ -66,7 +66,7 @@ Describe 'The library' {
             'Mermaid.MermaidLabel'            = 'used from New-Diagram -Process'
             'Mermaid.MermaidBuilder'          = 'New-Diagram gives a diagram, which the other commands draw'
             'Mermaid.MermaidBuilderExtensions' = '-Title and -Setting; AddRaw is there in -Process'
-            'Mermaid.DiagramComparison'       = 'comparing two versions; the guide has MermaidDiagram.Compare for a script, and a command may come later'
+            'Mermaid.DiagramComparison'       = 'other forms of what the commands call: they draw its scene'
             'Mermaid.MermaidDiagram'          = 'other forms of what the commands call: buffers, and Try... in place of errors'
             'Mermaid.MermaidText'             = 'reads labels for a program that has a syntax tree'
             'Imaging.FrameRenderer'           = 'draws frames that change, which is for a later version'
@@ -78,7 +78,6 @@ Describe 'The library' {
             'Charts.ChartSeries'              = 'changes a chart that is on the screen'
             'Charts.ChartView'                = 'hit testing and updates of a program with a window'
             'Editor.DiagramModel'             = 'finds what is at a place on the screen'
-            'Editor.DiagramEdit.AddConfig'    = 'settings from outside a diagram, for a tool; -Config changes its own'
             'Editor.DiagramEditor.AddSettings' = 'settings that came with a link of Mermaid Live, for a page that opens one'
             'Editor.DiagramEditor.GetFixes'    = 'corrections for the buttons of a page; the guide has MermaidDiagram.GetFixes for a script'
             'Editor.DiagramEditor.Complete'   = 'suggestions at a cursor, for a program with a text editor'

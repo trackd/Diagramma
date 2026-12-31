@@ -89,10 +89,13 @@ public abstract class DiagramCommand : PSCmdlet, IDisposable {
                 return diagram;
             case string text:
                 return new Diagram(text);
-            case ChartModel chart when charts:
-                return chart;
+            case ChartModel or ComparedDiagram when charts:
+                return input.BaseObject;
             case ChartModel chart:
                 Fail("ChartNotSupported", ErrorCategory.InvalidType, "A chart has no Mermaid text. Show-Diagram, Export-Diagram and Convert-Diagram draw it as a picture.", chart);
+                return null;
+            case ComparedDiagram compared:
+                Fail("ComparisonNotSupported", ErrorCategory.InvalidType, "What changed between two diagrams has no Mermaid text. Show-Diagram, Export-Diagram and Convert-Diagram draw it; its After is the newer diagram.", compared);
                 return null;
             case MermaidBuilder builder:
                 Diagram? built = null;
@@ -120,7 +123,7 @@ public abstract class DiagramCommand : PSCmdlet, IDisposable {
     }
 
     /// <summary>The files that a path names. What is not in the file system, or is not there, is an error.</summary>
-    private protected IEnumerable<string> Files(string path, bool isLiteral) {
+    private protected IEnumerable<string> Files(string path, bool isLiteral, bool withFolders = false) {
         System.Collections.ObjectModel.Collection<string> found;
         ProviderInfo provider;
         try {
@@ -136,7 +139,7 @@ public abstract class DiagramCommand : PSCmdlet, IDisposable {
         if (!IsFileSystem(provider, path))
             yield break;
         foreach (string file in found) {
-            if (File.Exists(file))
+            if (File.Exists(file) || withFolders && Directory.Exists(file))
                 yield return file;
             else if (!Directory.Exists(file))
                 Fail("PathNotFound", ErrorCategory.ObjectNotFound, $"There is no file '{Names.Clean(file)}'.", path);
