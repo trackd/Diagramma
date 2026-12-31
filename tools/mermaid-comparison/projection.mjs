@@ -1,5 +1,5 @@
 // Semantic projection: the facts of a diagram that must mean the same in Mermaid 13 and Diagramma
-// (docs/internal/release-plan.md, "Same meaning"). Each side is reduced to named fact lists of canonical strings:
+// (see README.md, "Meaning comparison"). Each side is reduced to named fact lists of canonical strings:
 // Mermaid from `prepare(source).parse.model`, Diagramma from the exporter's `--project` output (scene parts with
 // boxes, and the chart model for charts). Lists are compared as multisets, except lists named in ORDERED, which
 // must also agree in order. Coordinates, sizes, colors and fonts are never facts.

@@ -1,17 +1,30 @@
-# Internal notes
+# Maintaining Diagramma
 
-Notes for the people who work on Diagramma. What a user needs is in [the guide](../guide/index.md).
+Start with the [repository map](../../STRUCTURE.md) for code locations or the [user guide](../guide/index.md) for examples. The notes here explain decisions and checks that span multiple projects.
 
-- [support-matrix.md](support-matrix.md): how each type stands against Mermaid 13, generated from
-  [mermaid-coverage.json](mermaid-coverage.json), the inventory of features and their tests.
-- [release-plan.md](release-plan.md): what is still open for the first release (0.1) and after.
-- [limits.md](limits.md): every limit with its reason and measurements, and which call applies which.
-- [diagnostic-fixes.md](diagnostic-fixes.md): which mistakes have a correction, and why the others have none.
-- [fluent-api-design.md](fluent-api-design.md): why the builders are as they are, and what they cost.
-- [csharp-fallbacks.md](csharp-fallbacks.md): what "Copy as C#" has no builder call for, per type.
-- [live-editor.md](live-editor.md): how the editor and the extension for VS Code are made, and what x64.se takes from here.
-- [security.md](security.md): what a hostile source can't do, why, and how that is tested.
+| When you change… | Start here |
+| --- | --- |
+| A parser or renderer | [Comparison policy](../../tools/mermaid-comparison/README.md#meaning-comparison) and [Mermaid support matrix](support-matrix.md) |
+| The C# builder API | [Builder design](fluent-api-design.md) and [C# export fallbacks](csharp-fallbacks.md) |
+| A diagnostic or suggested correction | [Diagnostic fix table](diagnostic-fixes.md) |
+| Layout budgets, input handling or output encoding | [Limits by API](limits.md#which-limits-hold-for-which-call) and [security review](security.md) |
+| The browser editor, VS Code or share links | [Editor architecture and bridge](live-editor.md) |
+| A package, workflow or release | [Release runbook](releasing.md) |
 
-Outside this folder: [bench/Comparison](../../bench/Comparison), the comparison that is published.
+## Files maintained by tools
 
-These pages say what there is and why. Plans that are done, reviews and measurements of a day are deleted, not kept here: git has them.
+- [mermaid-coverage.json](mermaid-coverage.json) stores feature inventory and test evidence. Follow the [comparison instructions](../../tools/mermaid-comparison/README.md) to update the inventory and regenerate [support-matrix.md](support-matrix.md) together.
+- The [C# fallback counts](csharp-fallbacks.md) come from the editor tests. Regenerate them when the C# writer changes.
+- The diagnostic and security profile tables are hand-maintained test inputs. Change the corresponding rows when adding a diagnostic or drawing overload.
+
+## Check the documentation
+
+Run these checks from the repository root. For the three upstream discovery tests, set `MERMAID_SOURCE_ROOT` to a Mermaid checkout at the exact revision in [the support matrix](support-matrix.md).
+
+```sh
+dotnet test tests/Diagramma.Tests -c Release --filter "FullyQualifiedName~DiagnosticFixTableTests|FullyQualifiedName~ProfileCoverageTests"
+dotnet test tests/Diagramma.Editor.Tests -c Release --filter FullyQualifiedName~FallbackPage_IsCurrent
+node --test tools/mermaid-comparison/coverage.test.mjs tools/mermaid-comparison/projection.test.mjs tools/mermaid-comparison/support-matrix.test.mjs
+```
+
+If many snapshots fail together, check `git ls-files --eol` before regenerating anything. The coverage checks hash the bytes of each input. A checkout that converts LF to CRLF changes those hashes.

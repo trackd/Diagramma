@@ -1,19 +1,14 @@
-# Which mistakes have a fix
+# Suggested corrections by diagnostic
 
-`MermaidDiagram.GetFixes` looks at each error and warning of a document and guesses a correction by its code. The corrected text is read
-again (and drawn again, when only the drawing says the mistake), and offered only when
+[FixFinder.cs](../../src/Diagramma/Mermaid/Parsing/FixFinder.cs) proposes edits for `MermaidDiagram.GetFixes`. It parses each candidate again and repeats layout for diagnostics that only appear during drawing. A correction must clear the original diagnostic without introducing another error or warning or changing how unaffected lines parse.
 
-- that mistake is gone and no other error or warning has come,
-- every other line that was read is still read as what it was.
+The search considers up to 50 diagnostics and offers at most three choices per diagnostic. Its budget is four million characters of repeat parsing. A drawing costs ten passes over the same source.
 
-So a guess can be bold: a wrong one costs time and is never seen. What limits it is that a right-looking text can still mean something else
-than its author wanted. A word is therefore only taken from the names that the parsers know, one or two letters away or as the start of one,
-and never in place of a word that is a keyword already. A mistake that disappears with the fix of an earlier one gets none of its own.
-At most 50 mistakes are looked at, and 4,000,000 characters read again; a drawing counts as ten readings.
+## Adding a diagnostic
 
-*one*: a single correction, as in the example. *several*: a choice, the likeliest first. *none*: with the reason.
-`DiagnosticFixTableTests` reads this table: every code has its row, every example gives the fix that stands beside it, and no code with *none*
-ever gets one. A new code needs a row here.
+Add one row per `DiagnosticCode` except `None`. Use `one` for a single fix, `several` for alternatives in preference order or `none` with the reason a correction would be unsafe or ambiguous. Include a small input that triggers the diagnostic.
+
+[DiagnosticFixTableTests](../../tests/Diagramma.Tests/Mermaid/Diagnostics/DiagnosticFixTableTests.cs) reads these rows directly. Run it after changing a code, example or correction.
 
 | Code | Name | Fix | What it does, or why there is none | Example |
 |---:|---|---|---|---|

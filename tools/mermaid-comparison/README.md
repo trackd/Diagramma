@@ -10,9 +10,8 @@ each one's whole output is in `output/check`.
 
 ## Current comparison policy
 
-Always review **latest stable Mermaid 13 and Diagramma** side by side. Mermaid 12
-is not a reference: Diagramma targets Mermaid 13 only (see
-[the release plan](../../docs/internal/release-plan.md)). `npm run compare` and
+Review the **latest stable Mermaid 13 and Diagramma** side by side. Use the
+[meaning comparison](#meaning-comparison) to classify differences. `npm run compare` and
 `npm run width-sweep` check npm on every run and install the resolved stable
 13.x package into that run's output directory with lifecycle scripts disabled.
 A failed update check stops the run instead of silently using an older build.
@@ -56,8 +55,8 @@ Versioned grammar/configuration corpora below are historical regression
 snapshots. Their exact reference versions remain recorded; they are not the
 default current visual reference or a claim of latest-version conformance.
 
-What is still open is in the [release plan](../../docs/internal/release-plan.md); deliberate differences are in
-[deliberate-differences.json](deliberate-differences.json).
+Review the [support matrix](../../docs/internal/support-matrix.md) for coverage
+and [deliberate-differences.json](deliberate-differences.json) for exceptions.
 The strict coverage validator checks historical vocabulary and linked evidence;
 its counts are not a current completion percentage. Move evidence references
 with the tests they name, without changing historical corpus reference versions.
@@ -178,15 +177,31 @@ fixtures, which `SvgEncoderTests` compares with those of `PixelLayoutOptions.Dat
 
 ### Meaning comparison
 
-`meaning-corpus.mjs` checks that a diagram means the same in both renderers
-(the "Same meaning" table in `docs/internal/release-plan.md`). It covers every corpus
-case that both accept, apart from the recorded mismatches, for the tier A types.
+`meaning-corpus.mjs` checks that a diagram means the same in both renderers.
+For tier A types it covers every corpus case both renderers accept, apart from
+recorded mismatches.
 `projection.mjs` reduces each side to named lists of facts: Mermaid's from
 `prepare(source).parse.model`, and Diagramma's from `Exporter --project`, which
 gives the scene parts with their boxes and the chart model. Examples of facts are
 labels, endpoints, containment, order, values, links and tooltips. Lists are
 compared as multisets, and lists of messages, tasks, periods, fields and commits
 must also match in order. Coordinates, colors and fonts are not facts.
+
+When reviewing a mismatch, check the following alongside the projected facts.
+
+| Area | What to compare |
+| --- | --- |
+| Acceptance | Whether each parser accepts the source. Check the diagnostic on rejected input. |
+| Identity and text | Element IDs and kinds, decoded labels, titles, notes, members and emphasis. |
+| Relationships | Endpoints, direction, line and arrow kinds, labels and cardinality. |
+| Structure | Group membership, nesting, orientation and any order that changes meaning. |
+| Values | Coerced numbers, ranges, dates, durations and bit positions. |
+| Appearance and interaction | Authored styles and states on the intended elements. Links and callbacks remain metadata. |
+
+Review clipping, overlap and text size separately against the
+[readability criteria](../../docs/internal/limits.md#readability). Record deliberate
+exceptions with their rationale. When the reference version changes, rerun the
+inventory and meaning checks and review changed preview features before updating the baseline.
 
 It also covers the sources of `meaning-sources.mjs`, read from committed files:
 

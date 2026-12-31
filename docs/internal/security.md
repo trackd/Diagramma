@@ -1,45 +1,28 @@
-# Security
+# Reviewing untrusted diagram input
 
-A diagram's source is untrusted text. Drawing it must not run code, reach a network or a file, hang, or end the process, and what it draws must be safe
-to put on a page or a terminal. How to use the library with text from strangers is in [the guide](../guide/limits-and-security.md); every number is in
-[limits.md](limits.md).
+Use this checklist when changing the parser, renderer or a host that displays a diagram. The [public guide](../guide/limits-and-security.md) covers configuration. [Limits](limits.md) records the budgets, diagnostics and drawing overloads.
 
-## What always holds
+## Follow the input through the renderer
 
-| Part | Rule | Why |
-|---|---|---|
-| Fetching | The library opens no file and no address. Icons, images, fonts and classes come from the host's resolvers | nothing in a source can reach the host's network by itself |
-| Callbacks | `click` and `callback` are kept as data and never run | the host decides |
-| SVG text | One function escapes all text of a diagram, in elements and attributes. There is no `<script>`, `<foreignObject>` or `<style>` | a label can't become markup |
-| Colours and numbers | Parsed to values and written from them; a number that is not finite is not written | `classDef`, `style` and theme variables can't carry CSS |
-| Links | Checked by Mermaid 13's own rules (`SvgLinks`): decoded as HTML entities, percent codes and Mermaid's codes, controls and invisible characters stripped, then http, https, mailto or relative | the same checks hold for what the builders write |
-| Terminal | Control characters of a source never reach text or a sequence; pictures are made of pixels, with fixed envelopes | text can't move the cursor or write an escape sequence |
-| Nesting | Whatever calls itself asks .NET for room on the stack first | a full stack ends the process, and no host can catch it |
-| Work | Every search has a budget counted in steps, not in time | a source looks the same on every machine and always ends |
-| Mistakes | A source gives a diagnostic or a `MermaidException`, no other exception | a host needs one `catch` |
+| Boundary | Invariant to test |
+| --- | --- |
+| Source to model | A diagram cannot initiate file or network access. Host resolvers supply fonts, images, icons and class definitions. Keep callbacks as inert metadata. |
+| Model to SVG | Escape text and attribute values. Write parsed colours and finite numbers. Keep scripts, foreign objects and embedded style elements out of the result. |
+| Model to terminal | Keep control characters from the source out of terminal text. Only the image encoder supplies protocol escapes. |
+| Model to layout | Bound recursion and work. Check deep nesting, wide graphs and interrupted rendering. Preserve the diagnostic when a budget stops layout. |
 
-`SecurityProfile` narrows this further for text from strangers. It is opt-in, because it changes what an ordinary diagram may do: links, configuration,
-images and the time it may take.
+## Responsibilities of the host
 
-## What the host has to do
+- Choose a `SecurityProfile` for the input. The web editor and VS Code use `Strict`. Library callers get `Standard` by default. Check both layout and output options when adding an overload.
+- Treat `ScenePart.Link.Url` as raw source. Call `SceneLink.TryGetSafeUrl` before using it in a click handler or hyperlink. A host may impose a narrower link policy.
+- Resolvers receive references from the diagram. Apply the host's allowlist before fetching resources. A hostname can resolve to a private address even if the spelling passes `ReferencePolicy.Checked`.
+- Treat a shared diagram as untrusted input. The editor loads scripts and WebAssembly from its host. The server controls which ancestors may frame the editor through its CSP response header.
 
-- Resolvers get a reference as it is written. `ReferencePolicy.Checked` refuses addresses in every spelling, but not a name such as `localhost` or one whose
-  DNS record is a private address: only the host can check that, after it has resolved the name.
-- `ScenePart.Link.Url` is as written. Take `SceneLink.TryGetSafeUrl` before it goes into HTML or a click handler.
-- A page can't forbid by itself to be framed: the server that has the editor sends `frame-ancestors`.
-- The editor's page trusts its own server for the WebAssembly files, as for its scripts.
+## Regression tests
 
-## How it is tested
-
-- `AdvisoryTests`: the published advisories for Mermaid, its renderers and its libraries, each by its id, with the input that was harmful there.
-- `HostileInputTests` and `HostileTypeTests`: very long, very deep and broken sources of each type, with a deadline. Each fault that fuzzing finds
-  becomes a row there.
-- `ProfileCoverageTests` compares the table of calls in `limits.md` with the public API, so a new call can't miss a profile.
-- `CorpusMutationFuzzTests`, in the process: it changes sources of the corpus and draws them in every format. After each: no exception, well-formed SVG
-  without an element or attribute that runs, links that pass the check again, no control character in text, and the same output twice.
-- [`tools/fuzz`](../../tools/fuzz/README.md): the same with libFuzzer in a process of its own, which also finds a full stack.
-
-## Advisories
-
-An advisory for Mermaid, d3, KaTeX, DOMPurify or an image library applies here only as a kind of input, since none of their code is in the
-library. When a new one is published for Mermaid: add its input to `AdvisoryTests` under its id, for each type that it names.
+| Change | Evidence |
+| --- | --- |
+| Public drawing API or profile | [ProfileCoverageTests](../../tests/Diagramma.Tests/Imaging/Security/ProfileCoverageTests.cs) checks the API table in [limits.md](limits.md#which-limits-hold-for-which-call) and profile behavior. |
+| Parser or layout failure | Add a small reproducer to `HostileInputTests` or `HostileTypeTests`. For an upstream advisory, record the affected input and advisory ID in [AdvisoryTests](../../tests/Diagramma.Tests/Imaging/Security/AdvisoryTests.cs). |
+| Encoding, output or determinism | [CorpusMutationFuzzTests](../../tests/Diagramma.Tests/Fuzz/CorpusMutationFuzzTests.cs) mutates corpus examples and checks repeated rendering, SVG structure, links and terminal output. |
+| Process failures such as stack exhaustion | Run the [out-of-process harness](../../tools/fuzz/README.md) and retain a regression case for any failure. |

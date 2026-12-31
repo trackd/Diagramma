@@ -1,19 +1,19 @@
 # Limits and host-only behaviour
 
-Diagramma parses untrusted source in-process, so every path is bounded. When a
-limit is hit, the source still parses, the limit is reported as a diagnostic
-on `MermaidDocument.Diagnostics`, and `Arrange` and `ArrangeText` throw
-(`TryArrange` and `TryArrangeText` return false). The three warnings below, DGM329,
-DGM331 and DGM332, still draw. Each layout or render of a document replaces what
-the one before it reported; what the parse found stays.
-Limits are reported by layout, never by the parser: a parser rejects only
-what Mermaid 13 rejects, plus sanity guards such as number overflow.
+Use this reference when changing layout budgets, diagnostics or public drawing APIs.
+For guidance on choosing a profile, see [limits and security](../guide/limits-and-security.md).
+
+When a layout budget prevents drawing, `Arrange` and `ArrangeText` throw.
+Their `TryArrange` and `TryArrangeText` counterparts return false. Warnings
+such as DGM329, DGM331 and DGM332 allow drawing to continue with a fallback.
+`MermaidDocument.Diagnostics` retains parse diagnostics and replaces layout
+diagnostics after each layout or render. See [host behavior](#host-only-behaviour)
+for the implications when sharing a document across threads.
 
 ## Diagnostics
 
-Limits use the `MD3xx` codes in `DiagnosticCode`. The message of one names the
-limit in force, the option that raises it where a host can, and how many the
-diagram has where Diagramma knows that without counting on:
+Limit messages use the `DGM3xx` prefix. Include the active limit, the option
+that controls it when configurable, and the observed count when available.
 
 - `At most 1,000 boxes are drawn (MaxNodes); this diagram has 1,204.`: the host's `PixelLayoutOptions.MaxNodes`.
 - `At most 2,000 entities are drawn.`: the type's own limit, which no option raises.
@@ -88,12 +88,9 @@ notes, ER subgraphs. Mermaid bounds those by the source length alone. A class
 lollipop's interface is bounded by `MaxEdges`, as each comes with a relation.
 The other graph types count all of their boxes together, groups and notes among them.
 
-Measured on one core (2026-12-23), with the caps raised only for the measurement: grid at 10,000
-nodes and 5,000 random edges arranges in 0.6 to 1.3 s, architecture under compass with 10,000
-services and 5,000 random edges in 0.9 s, and C4 with 5,000 relations among 10,000 elements in
-2.9 s (random) to 5 s (a column; its router, not the labels). The caps stay as they are until the
-remaining shapes fit too. A state diagram at Mermaid's caps, 10,000 states with 5,000 random
-transitions, goes from source to SVG in 0.12 s and 27 MB, warm.
+When changing these caps, measure routing as well as label layout. Compare
+random edges with a single column of nodes at the same size. C4 routing can
+dominate the cost even when a state diagram of similar size renders quickly.
 
 Past `MaxVertices` a layered graph is drawn as Mermaid 13 draws a large one: each
 level keeps at most 20,000 bends, the longest edges (of equal ones the first

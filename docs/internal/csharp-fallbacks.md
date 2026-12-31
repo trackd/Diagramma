@@ -1,16 +1,12 @@
-# What the C# writer has no call for
+# C# export fallbacks
 
-"Copy as C#" writes a program for any diagram, and `CSharpTests` runs the program of every source in the test corpus and compares what
-the two diagrams mean. Where the builder has no call, the program says so in a comment: `Raw` then has the Mermaid lines, or, if it can't,
-the comment names what the program leaves out.
+The editor's **Copy as C#** command uses builder calls where possible. If a builder cannot represent a construct, the generated program uses `Raw` for the Mermaid fragment or names the omission in a comment. For example, the writer omits callbacks and keeps label text literal. YAML uses the JSON data path.
 
-The corpus is made to have every feature of each type once, so rare ones weigh as much as common ones here. A type's own line has the programs that do
-without any such comment. The lines below it have how many programs have each. `CSharpTests.FallbackPage_IsCurrent` checks and writes the table.
+## Reading and updating the table
 
-A `classDef` is a variable with the name of the class, and one `Style` call gives it to all that have the class; a class that nothing has is left out.
+The bold row for each type counts programs that needed no fallback comment. The rows below count programs containing each comment. A single program may contain several comments. The corpus favors feature coverage, so these counts do not estimate how often users encounter a fallback.
 
-Left out on purpose: callbacks (they run a page's
-script), and tags, icons and formulas in labels (a builder's text is never syntax). YAML has no builder because it is written from data as JSON.
+[CSharpTests.FallbackPage_IsCurrent](../../tests/Diagramma.Editor.Tests/CSharp/CSharpTests.cs) compares this table with generated programs. To refresh it after changing the writer, set `DIAGRAMMA_WRITE_FALLBACKS=1` for that test run, review the changed counts, then rerun the test with the variable unset.
 
 | Type | Programs | Comment |
 |---|---|---|
