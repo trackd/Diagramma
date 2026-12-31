@@ -63,6 +63,11 @@ jobs:
             unzip -l "package/$name.$VERSION.nupkg" "lib/net10.0/$name.xml"
           done
           test -f "package/Diagramma.Cli.$VERSION.nupkg"
+      # Installed as a user does, from the files that will be published.
+      - name: The packages draw
+        env:
+          VERSION: ${{ inputs.version }}
+        run: tools/packages/try.sh package "$VERSION" "$RUNNER_TEMP/try"
       - run: dotnet test tests/Diagramma.Tests
       - run: dotnet test tests/Diagramma.Editor.Tests
       - run: dotnet test tests/Diagramma.Cli.Tests
